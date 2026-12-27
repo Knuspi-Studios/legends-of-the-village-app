@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Legends of the Village</title>
+<style>
+  html,body{margin:0;height:100%;background:#122a40;color:#fff;font-family:-apple-system,system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center}
+  .box{padding:24px}
+  h1{font-size:22px;margin:0 0 8px}
+  p{opacity:.85;margin:0 0 18px}
+  a{display:inline-block;background:#3fae4a;color:#fff;text-decoration:none;font-weight:700;
+    padding:14px 26px;border-radius:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Legends of the Village</h1>
+  <p>Verbinde mit dem Dorf-Server …</p>
+  <a href="https://dorf-spiel-production.up.railway.app">Spiel öffnen</a>
+</div>
+<script>
+  // Fallback-Seite: Normalerweise lädt Capacitor direkt die Server-URL
+  // (capacitor.config.ts -> server.url). Diese Seite greift nur, wenn die
+  // lokale Hülle ohne Server-URL gebaut wurde.
+  setTimeout(function () {
+    location.replace('https://dorf-spiel-production.up.railway.app');
+  }, 600);
+</script>
+</body>
+</html>
