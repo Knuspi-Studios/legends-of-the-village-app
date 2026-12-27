@@ -1,0 +1,15 @@
+{
+  "appId": "de.legends.village",
+  "appName": "Legends of the Village",
+  "webDir": "www",
+  "server": {
+    "url": "https://dorf-spiel-production.up.railway.app",
+    "cleartext": false,
+    "allowNavigation": ["dorf-spiel-production.up.railway.app"]
+  },
+  "ios": { "contentInset": "never", "allowsLinkPreview": false, "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1500, "backgroundColor": "#122a40", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#122a40" }
+  }
+}
