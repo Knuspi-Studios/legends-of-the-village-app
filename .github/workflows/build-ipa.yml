@@ -15,13 +15,19 @@ on:
       - main
     tags:
       - "v*"
+    paths-ignore:
+      - "altstore/source.json"
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-ipa
+  cancel-in-progress: false
+
 jobs:
   build-ipa:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -110,4 +116,5 @@ jobs:
           files: |
             *.ipa
             resources/icon-512.png
+          overwrite_files: true
           generate_release_notes: true
