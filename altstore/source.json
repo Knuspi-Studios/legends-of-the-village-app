@@ -20,7 +20,8 @@
           "localizedDescription": "Erste App-Version: Dorf, Kampf, Bündnis, Layout-Editor, 10 Sprachen.",
           "minOSVersion": "14.0",
           "size": 1224554,
-          "version": "1.0.0"
+          "version": "1.0.0",
+          "buildVersion": "4"
         }
       ]
     }
