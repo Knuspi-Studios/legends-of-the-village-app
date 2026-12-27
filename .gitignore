@@ -1,0 +1,9 @@
+node_modules/
+build/
+Payload/
+*.ipa
+ios/App/Pods/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/DerivedData/
+.DS_Store
