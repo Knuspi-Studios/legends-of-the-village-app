@@ -287,6 +287,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
         // bereitstellen. Fehler (Seite lädt noch) werden ignoriert.
         let script = """
         (function(){try{
+          // App läuft nur im Querformat: Login kompakt halten und mit
+          // eingeblendeter Tastatur scrollbar/bedienbar lassen.
+          if(!document.getElementById('legends-landscape-login')){
+            var style=document.createElement('style');
+            style.id='legends-landscape-login';
+            style.textContent='@media (orientation:landscape) and (max-height:520px){'
+              +'#loadscreen.login-on{justify-content:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}'
+              +'#loadscreen.login-on .loadlogo{max-height:15%!important;margin-top:4px!important}'
+              +'#loadscreen.login-on .loadspacer{flex:0 0 2px!important}'
+              +'#loginbox{width:min(430px,94vw)!important;max-height:calc(100dvh - 12px)!important;overflow-y:auto!important;padding:10px 16px!important;margin:4px auto 8px!important}'
+              +'#loginbox h2{font-size:19px!important;line-height:1.15!important}'
+              +'#loginbox p,#loginbox .loginhint{font-size:11.5px!important;line-height:1.3!important;margin:2px 0 6px!important}'
+              +'#loginbox input.textin{min-height:40px!important;padding:7px 11px!important;margin-bottom:6px!important;font-size:16px!important}'
+              +'#loginbox .loginrow .btn{min-height:40px!important;padding:7px 9px!important;font-size:14.5px!important}'
+              +'#loginconn{margin:4px 0 0!important;font-size:12px!important}'
+              +'.loginhelp{gap:6px!important;margin-top:5px!important}'
+              +'.loginhelp .btn,.loginhelp a.btn{min-height:32px!important;padding:5px 9px!important;font-size:13px!important}'
+              +'}';
+            (document.head||document.documentElement).appendChild(style);
+          }
           if(!window.LegendsStartMusic&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.legendsStartMusic){
             var h=window.webkit.messageHandlers.legendsStartMusic;
             window.LegendsStartMusic={
