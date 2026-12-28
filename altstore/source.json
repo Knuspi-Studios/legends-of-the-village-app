@@ -8,12 +8,21 @@
       "bundleIdentifier": "de.legends.village",
       "category": "games",
       "developerName": "Luca",
-      "iconURL": "https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.0/icon-512.png",
+      "iconURL": "https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.1/icon-512.png",
       "localizedDescription": "Legends of the Village: Baue dein Dorf, sammle Gold und Elixier, trainiere Truppen, greife andere Dörfer an und kämpfe mit deinem Bündnis in Clan-Kriegen. Die App verbindet sich mit dem Spiel-Server, Spielstand und Multiplayer laufen online.",
-      "name": "Legends of the Village",
+      "name": "Legends Village",
       "subtitle": "Baue dein Dorf, kämpfe mit deinem Bündnis",
       "tintColor": "#2e7d32",
       "versions": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-28",
+          "localizedDescription": "Neues App-Icon (Wächterin), Name Legends Village, Startmusik direkt beim Öffnen bis zum Betreten des Dorfs.",
+          "downloadURL": "https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.1/Legends-of-the-Village-1.0.1.ipa",
+          "size": 3656716,
+          "minOSVersion": "14.0",
+          "buildVersion": "5"
+        },
         {
           "date": "2026-12-27",
           "downloadURL": "https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.0/Legends-of-the-Village-1.0.0.ipa",
@@ -30,7 +39,7 @@
   "featuredApps": [
     "de.legends.village"
   ],
-  "iconURL": "https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.0/icon-512.png",
+  "iconURL": "https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.1/icon-512.png",
   "identifier": "de.legends.village.source",
   "name": "Legends of the Village",
   "news": [],
