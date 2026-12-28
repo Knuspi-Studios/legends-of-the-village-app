@@ -1,0 +1,53 @@
+name: Patch IPA 1.0.2 landscape
+on:
+  push:
+    paths: ['.github/workflows/patch-ipa-1.0.2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download 1.0.1 and patch orientation/version
+        run: |
+          curl -L --fail -o /tmp/base.ipa https://github.com/Knuspi-Studios/legends-of-the-village-app/releases/download/v1.0.1/Legends-of-the-Village-1.0.1.ipa
+          python3 - <<'PY'
+          import zipfile, plistlib
+          src='/tmp/base.ipa'; dst='/tmp/Legends-of-the-Village-1.0.2.ipa'
+          zin=zipfile.ZipFile(src)
+          with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED) as zout:
+              for item in zin.infolist():
+                  data=zin.read(item.filename)
+                  if item.filename=='Payload/App.app/Info.plist':
+                      d=plistlib.loads(data)
+                      d['CFBundleShortVersionString']='1.0.2'
+                      d['CFBundleVersion']='6'
+                      d['UISupportedInterfaceOrientations']=['UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight']
+                      d['UISupportedInterfaceOrientations~ipad']=['UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight']
+                      d['UIRequiresFullScreen']=True
+                      assert d['CFBundleDisplayName']=='Legends Village'
+                      assert d['CFBundleIdentifier']=='de.legends.village'
+                      data=plistlib.dumps(d,fmt=plistlib.FMT_BINARY)
+                  zi=zipfile.ZipInfo(item.filename,date_time=item.date_time)
+                  zi.compress_type=zipfile.ZIP_DEFLATED
+                  zi.external_attr=item.external_attr
+                  zi.create_system=item.create_system
+                  zout.writestr(zi,data)
+          z=zipfile.ZipFile(dst)
+          assert z.testzip() is None
+          names=z.namelist()
+          assert 'Payload/App.app/loading-winter.mp3' in names
+          assert any('AppIcon60x60' in n for n in names)
+          d=plistlib.loads(z.read('Payload/App.app/Info.plist'))
+          assert d['UISupportedInterfaceOrientations']==['UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight']
+          print('patched', d['CFBundleShortVersionString'], d['CFBundleVersion'])
+          PY
+          ls -l /tmp/Legends-of-the-Village-1.0.2.ipa resources/icon-512.png
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp resources/icon-512.png /tmp/icon-512.png
+          gh release upload v1.0.2 /tmp/Legends-of-the-Village-1.0.2.ipa /tmp/icon-512.png --clobber
