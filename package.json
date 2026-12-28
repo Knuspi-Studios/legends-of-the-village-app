@@ -5,7 +5,7 @@
     "@capacitor/splash-screen": "^6.0.0",
     "@capacitor/status-bar": "^6.0.0"
   },
-  "description": "iOS/AltStore Wrapper für Legends of the Village (lädt den Railway-Server)",
+  "description": "iOS/AltStore Wrapper f\u00fcr Legends of the Village (l\u00e4dt den Railway-Server)",
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^6.2.0",
@@ -17,5 +17,5 @@
     "open": "cap open ios",
     "sync": "cap sync ios"
   },
-  "version": "1.0.1"
+  "version": "1.0.2"
 }
