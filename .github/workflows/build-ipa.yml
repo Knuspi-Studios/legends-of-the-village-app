@@ -9,7 +9,7 @@ on:
       version:
         description: "Version, z. B. 1.0.1"
         required: false
-        default: "1.0.0"
+        default: "1.0.1"
   push:
     branches:
       - main
@@ -42,7 +42,9 @@ jobs:
             VERSION="${GITHUB_REF_NAME#v}"
           else
             VERSION="${{ inputs.version }}"
-            [ -z "$VERSION" ] && VERSION="1.0.0"
+            # Push auf main hat keine Eingabe: Version aus package.json nehmen,
+            # damit nicht versehentlich wieder die alte Version gebaut wird.
+            [ -z "$VERSION" ] && VERSION=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           # Marketing-Version + Build-Nummer im Xcode-Projekt setzen
@@ -101,6 +103,29 @@ jobs:
           cp -R "$APP_PATH" Payload/
           zip -r "Legends-of-the-Village-$VERSION.ipa" Payload
           ls -lh *.ipa
+
+      - name: IPA prüfen (Name, Bundle-ID, Version, Startmusik)
+        run: |
+          python3 - <<'PY'
+          import os, plistlib, zipfile
+          version = os.environ["VERSION"]
+          ipa = f"Legends-of-the-Village-{version}.ipa"
+          with zipfile.ZipFile(ipa) as z:
+              names = z.namelist()
+              plist_name = [n for n in names if n.startswith("Payload/") and n.endswith(".app/Info.plist")][0]
+              info = plistlib.loads(z.read(plist_name))
+              app_dir = plist_name.rsplit("/", 1)[0]
+              assert info["CFBundleDisplayName"] == "Legends Village", info.get("CFBundleDisplayName")
+              assert info["CFBundleIdentifier"] == "de.legends.village", info.get("CFBundleIdentifier")
+              assert info["CFBundleShortVersionString"] == version, info.get("CFBundleShortVersionString")
+              music = f"{app_dir}/loading-winter.mp3"
+              assert music in names, "Startmusik fehlt in der IPA"
+              print("IPA ok:", info["CFBundleDisplayName"], info["CFBundleIdentifier"],
+                    "Version", info["CFBundleShortVersionString"],
+                    "Build", info["CFBundleVersion"],
+                    "Musik-Bytes", z.getinfo(music).file_size,
+                    "IPA-Bytes", os.path.getsize(ipa))
+          PY
 
       - name: IPA als Artefakt hochladen
         uses: actions/upload-artifact@v4

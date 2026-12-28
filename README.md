@@ -1,4 +1,4 @@
-# Legends of the Village — iOS-App (AltStore)
+# Legends Village — iOS-App (AltStore)
 
 Native iOS-Hülle (Capacitor) für **Legends of the Village**.
 Die App lädt das Spiel vom Railway-Server:
@@ -15,11 +15,37 @@ die Hülle ändert (Icon, Name, native Plugins, iOS-Anpassungen).
 | `capacitor.config.json` | App-ID `de.legends.village`, Name, Server-URL |
 | `www/index.html` | Fallback-Ladeseite (normalerweise lädt Capacitor direkt die Server-URL) |
 | `ios/` | Xcode-Projekt (per Capacitor erzeugt, Icon + Splash eingebaut) |
-| `resources/icon.png` | App-Icon 1024×1024 (Rathaus Level 5) |
+| `resources/icon.png` | App-Icon 1024×1024 (Motiv A: Wächterin, ab 1.0.1) |
 | `resources/splash.png` | Startbildschirm mit Logo |
 | `.github/workflows/build-ipa.yml` | Baut auf macOS eine **unsignierte** IPA |
 | `altstore/source.json` | AltStore-Update-Quelle (echte GitHub-Release-URLs eingetragen) |
 | `scripts/update-source.mjs` | Trägt neue Version in die Source-JSON ein |
+| `ios/App/App/loading-winter.mp3` | Lucas Ladebildschirm-Sound, native Startmusik |
+| `ios/App/App/AppDelegate.swift` | Startmusik (AVAudioPlayer) + JS-Bridge |
+
+Anzeigename auf dem Home-Screen: **Legends Village** (ab 1.0.1),
+Bundle-ID unverändert `de.legends.village`.
+
+## Native Startmusik (ab 1.0.1)
+
+Die Musik des ersten Bildschirms (`loading-winter.mp3`, in der App
+gebündelt) startet direkt nach dem Öffnen, ohne Tippen, im Loop, und
+stoppt beim Betreten des Dorfs. Musik-Einstellung und -Lautstärke aus dem
+Spiel werden respektiert (in `UserDefaults` gespeichert, Lautstärke
+0,75 × Musik-Regler wie im Web). Der Web-Lade-Sound wird in der App stumm
+geschaltet, damit derselbe Track nicht doppelt läuft.
+
+Stopp-Signal: Die Hülle fragt den Spielzustand in der WebView ab
+(`loadScreenOn`/`S.music`/`S.sound`/`S.musicVol`), das Spiel muss dafür
+nichts ändern. Zusätzlich gibt es eine JS-Bridge für später:
+
+```js
+window.LegendsStartMusic.entered();            // Dorf betreten -> Stopp
+window.LegendsStartMusic.firstScreen();        // zurück auf Login -> Start
+window.LegendsStartMusic.setSettings(music, sound, volume); // volume 0-100
+// oder direkt:
+window.webkit.messageHandlers.legendsStartMusic.postMessage({action: 'entered'});
+```
 
 ## IPA bauen (GitHub Actions, kostenlos)
 
