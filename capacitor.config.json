@@ -3,7 +3,6 @@
   "appName": "Legends Village",
   "webDir": "www",
   "server": {
-    "url": "https://dorf-spiel-production.up.railway.app",
     "cleartext": false,
     "allowNavigation": [
       "dorf-spiel-production.up.railway.app"
@@ -17,7 +16,7 @@
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1500,
-      "backgroundColor": "#122a40",
+      "backgroundColor": "#000000",
       "showSpinner": false
     },
     "StatusBar": {

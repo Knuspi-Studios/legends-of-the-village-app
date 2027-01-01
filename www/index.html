@@ -2,31 +2,83 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Legends Village</title>
 <style>
-  html,body{margin:0;height:100%;background:#122a40;color:#fff;font-family:-apple-system,system-ui,sans-serif;
-    display:flex;align-items:center;justify-content:center;text-align:center}
-  .box{padding:24px}
-  h1{font-size:22px;margin:0 0 8px}
-  p{opacity:.85;margin:0 0 18px}
-  a{display:inline-block;background:#3fae4a;color:#fff;text-decoration:none;font-weight:700;
-    padding:14px 26px;border-radius:14px}
+  html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
+  body{font-family:-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;touch-action:none}
+  #intro{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  #fallback{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    text-align:center;color:#fff;padding:24px}
+  #fallback a{display:inline-block;background:#3fae4a;color:#fff;text-decoration:none;font-weight:700;
+    padding:14px 26px;border-radius:14px;margin-top:14px}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>Legends of the Village</h1>
-  <p>Verbinde mit dem Dorf-Server …</p>
-  <a href="https://dorf-spiel-production.up.railway.app">Spiel öffnen</a>
+<video id="intro" autoplay playsinline preload="auto" src="knusper-intro.mp4"></video>
+<div id="fallback">
+  <div>
+    <h1 style="font-size:22px;margin:0">Legends of the Village</h1>
+    <p style="opacity:.85;margin:8px 0 0">Verbinde mit dem Dorf-Server …</p>
+    <a href="https://dorf-spiel-production.up.railway.app">Spiel öffnen</a>
+  </div>
 </div>
 <script>
-  // Fallback-Seite: Normalerweise lädt Capacitor direkt die Server-URL
-  // (capacitor.config.ts -> server.url). Diese Seite greift nur, wenn die
-  // lokale Hülle ohne Server-URL gebaut wurde.
-  setTimeout(function () {
-    location.replace('https://dorf-spiel-production.up.railway.app');
-  }, 600);
+  // Startseite der App-Hülle: Zuerst läuft das Knusper-Studios-Intro
+  // (Vollbild, mit Sound), danach geht es wie bisher zum Spiel-Server.
+  // Antippen überspringt das Intro. Mehrere Sicherheitsnetze sorgen dafür,
+  // dass die App nie auf dieser Seite hängen bleibt.
+  var GAME_URL = 'https://dorf-spiel-production.up.railway.app';
+  var video = document.getElementById('intro');
+  var done = false;
+  var unmutedByTouch = false;
+
+  function goToGame() {
+    if (done) return;
+    done = true;
+    // Der nativen Hülle Bescheid geben: Intro vorbei, Startmusik darf laufen.
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.legendsStartMusic) {
+        window.webkit.messageHandlers.legendsStartMusic.postMessage({ action: 'introDone' });
+      }
+    } catch (e) { /* Bridge (noch) nicht da: natives Polling erkennt die Server-Seite. */ }
+    try { video.pause(); } catch (e) {}
+    location.replace(GAME_URL);
+  }
+
+  // Intro zu Ende -> Spiel laden.
+  video.addEventListener('ended', goToGame);
+  // Video kann nicht geladen/abgespielt werden -> nicht hängen bleiben.
+  video.addEventListener('error', function () { setTimeout(goToGame, 800); }, true);
+  // Absolutes Sicherheitsnetz: spätestens nach 7 s weiter zum Spiel.
+  setTimeout(goToGame, 7000);
+
+  // Antippen überspringt das Intro. Ausnahme: Läuft das Video wegen der
+  // iOS-Autoplay-Regel noch stumm, aktiviert die erste Berührung nur den
+  // Ton (danach überspringt ein weiterer Tipp).
+  document.addEventListener('pointerdown', function () {
+    if (done) return;
+    if (video.muted && !video.ended && !unmutedByTouch) {
+      unmutedByTouch = true;
+      video.muted = false;
+      return;
+    }
+    goToGame();
+  });
+
+  // Autoplay zuerst MIT Ton versuchen. Blockt iOS das, stumm starten und
+  // den Ton bei der ersten Berührung aktivieren (siehe oben).
+  function tryPlay(withSound) {
+    video.muted = !withSound;
+    var p = video.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () {
+        if (withSound) { tryPlay(false); }
+      });
+    }
+  }
+  tryPlay(true);
 </script>
 </body>
 </html>

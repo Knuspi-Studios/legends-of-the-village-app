@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version, z. B. 1.0.3"
+        description: "Version, z. B. 1.0.4"
         required: false
-        default: "1.0.3"
+        default: "1.0.4"
   push:
     branches:
       - main
@@ -125,10 +125,13 @@ jobs:
               assert any("/AppIcon" in n and n.endswith(".png") for n in names), "App-Icon fehlt in der IPA"
               music = f"{app_dir}/loading-winter.mp3"
               assert music in names, "Startmusik fehlt in der IPA"
+              intro = f"{app_dir}/public/knusper-intro.mp4"
+              assert intro in names, "Knusper-Studios-Intro fehlt in der IPA"
               print("IPA ok:", info["CFBundleDisplayName"], info["CFBundleIdentifier"],
                     "Version", info["CFBundleShortVersionString"],
                     "Build", info["CFBundleVersion"],
                     "Musik-Bytes", z.getinfo(music).file_size,
+                    "Intro-Bytes", z.getinfo(intro).file_size,
                     "IPA-Bytes", os.path.getsize(ipa))
           PY
 

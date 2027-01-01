@@ -38,6 +38,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
     /// true = erster Bildschirm (Laden/Login) ist aktiv, Musik darf laufen.
     private var firstScreenActive = true
     private var appInForeground = true
+    /// false, solange das Knusper-Studios-Intro (lokale Startseite) läuft.
+    /// Die Startmusik darf erst danach beginnen, sonst liefe sie über den
+    /// Intro-Sound. Geöffnet wird die Sperre durch die Bridge-Nachricht
+    /// "introDone", durch das Polling (sobald die WebView die Server-Seite
+    /// zeigt) oder spätestens durch die Notfall-Frist in
+    /// didFinishLaunching – die App darf nie stumm hängen bleiben.
+    private var introFinished = false
 
     private let enabledKey = "legends.startMusic.enabled"
     private let volumeKey = "legends.startMusic.volume"
@@ -67,6 +74,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
         DispatchQueue.main.async { [weak self] in
             self?.startStartMusicIfNeeded()
             self?.startPolling()
+        }
+        // Notfall-Frist für die Intro-Sperre: Meldet sich die Startseite
+        // nicht (z. B. Intro-Datei defekt), darf die Startmusik nach 9 s
+        // trotzdem beginnen – die Hülle darf nie dauerhaft stumm bleiben.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in
+            guard let self = self, !self.introFinished else { return }
+            self.introFinished = true
+            self.startStartMusicIfNeeded()
         }
         NotificationCenter.default.addObserver(
             self,
@@ -111,7 +126,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
     // MARK: - Startmusik steuern
 
     private func startStartMusicIfNeeded() {
-        guard firstScreenActive, appInForeground, musicEnabled else { return }
+        guard introFinished, firstScreenActive, appInForeground, musicEnabled else { return }
         if let player = startMusicPlayer {
             player.volume = 0.75 * musicVolume
             if !player.isPlaying { player.play() }
@@ -226,6 +241,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
         if let flag = body["enabled"] as? Bool { enabled = flag }
 
         switch action {
+        case "introDone":
+            // Intro ist vorbei (oder übersprungen): Startmusik darf laufen.
+            introFinished = true
+            startStartMusicIfNeeded()
         case "entered", "stop", "village":
             if enabled != nil || volume != nil { applyMusicSettings(enabled: enabled, volume: volume) }
             enteredVillage()
@@ -325,6 +344,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
           var onLoad=(typeof loadScreenOn!=='undefined')?(loadScreenOn===true):null;
           var s=(typeof S!=='undefined'&&S)?S:null;
           return JSON.stringify({entered:entered,onLoad:onLoad,hasState:!!s,
+            remote:(location.hostname==='dorf-spiel-production.up.railway.app'),
             music:s?(s.music!==false):null,sound:s?(s.sound!==false):null,
             vol:(s&&typeof s.musicVol==='number')?s.musicVol:null});
         }catch(e){return null}})()
@@ -336,6 +356,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHandler {
                   let data = text.data(using: .utf8),
                   let state = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
                 return
+            }
+            // Intro-Sperre öffnen, sobald die WebView die Server-Seite
+            // zeigt (Intro wurde beendet/übersprungen oder umgangen).
+            if (state["remote"] as? Bool) == true && !self.introFinished {
+                self.introFinished = true
+                self.startStartMusicIfNeeded()
             }
             // Einstellung/Lautstärke aus dem Spiel übernehmen + speichern.
             if (state["hasState"] as? Bool) == true {
